@@ -11,13 +11,11 @@
 
 #define ID_BTN_SELECT 101
 
-// دالة معالجة الصورة وتفريغ الخلفية تلقائياً
 int ProcessImage(const char* inputPath, char* outputPath) {
     int width, height, channels;
     unsigned char *img = stbi_load(inputPath, &width, &height, &channels, 4);
     if (!img) return 0;
 
-    // التقاط لون الخلفية من الزاوية العلوية اليسرى (0,0)
     unsigned char bg_r = img;
     unsigned char bg_g = img;
     unsigned char bg_b = img;
@@ -41,14 +39,12 @@ int ProcessImage(const char* inputPath, char* outputPath) {
         }
     }
 
-    // إنشاء اسم الملف الناتج بجانب الصورة الأصلية
     snprintf(outputPath, MAX_PATH, "%s_transparent.png", inputPath);
     int success = stbi_write_png(outputPath, width, height, 4, img, width * 4);
     stbi_image_free(img);
     return success;
 }
 
-// دالة فتح نافذة اختيار الصورة من الجهاز
 void SelectAndProcessFile(HWND hwnd) {
     OPENFILENAMEA ofn;
     char szFile[MAX_PATH] = { 0 };
@@ -74,16 +70,13 @@ void SelectAndProcessFile(HWND hwnd) {
     }
 }
 
-// معالج أحداث النافذة (الأزرار والإغلاق)
 LRESULT CALLBACK WindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam) {
     switch (uMsg) {
         case WM_CREATE: {
-            // إضافة نص توضيحي داخل النافذة
             CreateWindowA("STATIC", "أداة تفريغ الخلفية التلقائية (Color to Alpha)",
                 WS_VISIBLE | WS_CHILD | SS_CENTER,
                 20, 25, 340, 25, hwnd, NULL, NULL, NULL);
 
-            // إنشاء زر اختيار الصورة
             CreateWindowA("BUTTON", "اختيار صورة وتفريغ الخلفية",
                 WS_VISIBLE | WS_CHILD | BS_DEFPUSHBUTTON,
                 80, 70, 220, 45, hwnd, (HMENU)ID_BTN_SELECT, NULL, NULL);
@@ -116,7 +109,6 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
 
     RegisterClassA(&wc);
 
-    // إنشاء نافذة البرنامج الرئيسية في منتصف الشاشة
     HWND hwnd = CreateWindowExA(
         0, CLASS_NAME, "MDPro Background Remover",
         WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX,
